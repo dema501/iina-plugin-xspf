@@ -440,25 +440,13 @@ const { console, core, file, http, menu, mpv, utils } = iina;
 const attemptedFallbackUrls = new Set();
 
 /**
- * Write converted M3U8 content into IINA's plugin `@tmp/` directory
- * using a hashed filename so source URLs and tokens never appear on disk paths.
- *
- * @param {string} sourceKey
- * @param {string} m3uContent
- * @returns {string} Resolved absolute path to the temporary `.m3u8` file.
- */
-function writeTempPlaylist(sourceKey, m3uContent) {
-  const filename = `@tmp/xspf-${hashString(sourceKey)}.m3u8`;
-  file.write(filename, m3uContent);
-  return utils.resolvePath(filename);
-}
-
-/**
- * Fetch and convert a remote XSPF URL into a temporary M3U8 playlist.
+ * Fetch and convert a remote XSPF URL into an in-memory `memory://#EXTM3U` stream.
+ * Uses mpv's `memory://` protocol so converted playlists (which may contain tokens)
+ * are never written to disk.
  *
  * @param {string} url
  * @param {boolean} requireContentCheck
- * @returns {Promise<{ path: string, trackCount: number, title: string | null } | null>}
+ * @returns {Promise<{ streamUrl: string, trackCount: number, title: string | null } | null>}
  */
 async function convertRemoteXspf(url, requireContentCheck) {
   const safeUrl = redactUrl(url);
@@ -481,22 +469,21 @@ async function convertRemoteXspf(url, requireContentCheck) {
     return null;
   }
 
-  const playlistPath = writeTempPlaylist(url, converted.m3u);
   console.log(
     `[xspf] Loaded ${converted.trackCount} track(s) from ${safeUrl}`
   );
   return {
-    path: playlistPath,
+    streamUrl: `memory://${converted.m3u}`,
     trackCount: converted.trackCount,
     title: converted.title,
   };
 }
 
 /**
- * Read and convert a local `.xspf` file into a temporary M3U8 playlist.
+ * Read a local `.xspf` file (read-only) and convert it into an in-memory `memory://#EXTM3U` stream.
  *
  * @param {string} rawPath
- * @returns {{ path: string, trackCount: number, title: string | null } | null}
+ * @returns {{ streamUrl: string, trackCount: number, title: string | null } | null}
  */
 function convertLocalXspf(rawPath) {
   const localPath = normalizeLocalPath(rawPath);
@@ -517,12 +504,11 @@ function convertLocalXspf(rawPath) {
     return null;
   }
 
-  const playlistPath = writeTempPlaylist(localPath, converted.m3u);
   console.log(
     `[xspf] Loaded ${converted.trackCount} track(s) from local XSPF file`
   );
   return {
-    path: playlistPath,
+    streamUrl: `memory://${converted.m3u}`,
     trackCount: converted.trackCount,
     title: converted.title,
   };
@@ -553,7 +539,7 @@ mpv.addHook("on_load", 50, async (next) => {
       : convertLocalXspf(input);
 
     if (result) {
-      mpv.set("stream-open-filename", result.path);
+      mpv.set("stream-open-filename", result.streamUrl);
       notifyLoaded(result);
     }
   } catch (error) {
@@ -579,7 +565,7 @@ mpv.addHook("on_load_fail", 50, async (next) => {
     attemptedFallbackUrls.add(input);
     const result = await convertRemoteXspf(input, true);
     if (result) {
-      mpv.set("stream-open-filename", result.path);
+      mpv.set("stream-open-filename", result.streamUrl);
       notifyLoaded(result);
     }
   } catch (error) {

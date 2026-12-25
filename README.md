@@ -1,16 +1,17 @@
 # iina-plugin-xspf
 
-An [IINA](https://iina.io) plugin that adds support for opening and playing **XSPF** (XML Shareable Playlist Format) URLs and local `.xspf` files directly in IINA.
+An [IINA](https://iina.io) plugin that adds support for opening and playing **XSPF** (XML Shareable Playlist Format) playlist URLs and local `.xspf` files directly in IINA.
 
-Because `mpv` / `libmpv` does not natively parse XSPF XML playlists, opening an `.xspf` URL (for example, from services that expose `/xspf` endpoints) normally fails in IINA. This plugin intercepts XSPF URLs and files via `mpv`'s `on_load` / `on_load_fail` hooks, converts them into an `#EXTM3U` playlist on the fly, and hands them cleanly to IINA.
+Because `mpv` / `libmpv` does not natively parse XSPF XML playlists, opening an `.xspf` URL or local file normally fails in IINA. This plugin intercepts XSPF URLs and files via `mpv`'s `on_load` / `on_load_fail` hooks, converts them into an in-memory `memory://#EXTM3U` playlist, and hands them cleanly to IINA without ever writing temporary files to disk.
 
 ## Features
 
 - **Automatic URL interception**: Paste any `.xspf` or `/xspf` URL into **File → Open URL…** (including URLs with query parameters like `?oauth_token=...`).
 - **Fallback content detection**: Even if a URL doesn't end in `.xspf`, `on_load_fail` checks whether the response is XSPF XML and loads it automatically.
-- **Local `.xspf` file support**: Open local `.xspf` files via the plugin menu or by dropping/opening them in IINA.
+- **Local `.xspf` file support**: Open local `.xspf` files via **Plugins → XSPF Playlist Support → Open Local XSPF File…** or by dropping them into IINA.
+- **In-memory conversion (`memory://#EXTM3U`)**: Never writes temporary playlist files to disk, keeping tokenized URLs out of `/tmp`.
 - **Metadata preservation**: Decodes XML entities (`&amp;`, Unicode characters, CDATA), preserves track `<title>`, `<creator>`, and `<duration>` in `#EXTINF`, and resolves relative `<location>` URLs.
-- **Privacy-first logging**: Sensitive query parameters (`oauth_token`, `access_token`, `token`, `key`, `sig`, `u`, passwords, etc.) are automatically redacted from all console logs, and temporary playlist files use hashed filenames in `@tmp/`.
+- **Privacy-first logging**: Sensitive query parameters (`oauth_token`, `access_token`, `token`, `key`, `sig`, `u`, passwords, etc.) are automatically redacted from all console logs.
 - **Zero runtime dependencies**: Pure JavaScript bundle compatible directly with IINA's JavaScriptCore runtime.
 
 ## Requirements
@@ -38,7 +39,13 @@ Then either:
 ## Usage
 
 - **Open URL**: Press `⌘⇧O` (**File → Open URL…**) and paste any XSPF URL, or use **Plugins → XSPF Playlist Support → Open XSPF URL…**.
-- **Open Local File**: Use **Plugins → XSPF Playlist Support → Open Local XSPF File…**.
+- **Open Local File**: Use **Plugins → XSPF Playlist Support → Open Local XSPF File…** or drag a `.xspf` file into IINA.
+
+## Permissions
+
+- **`network-request` (`allowedDomains: ["*"]`)**: Used to fetch remote XSPF XML playlists from arbitrary hosts. If you only use a single host, you can narrow `allowedDomains` in [`Info.json`](./Info.json).
+- **`file-system`**: Used **read-only** to read local `.xspf` files you open. The plugin never writes files to disk (converted playlists are passed to `mpv` in memory via `memory://#EXTM3U`) and never executes external programs.
+- **`show-osd`**: Displays a brief on-screen confirmation with the loaded track count.
 
 ## Development
 
