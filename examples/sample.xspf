@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<playlist version="1" xmlns="http://xspf.org/ns/0/">
+  <trackList>
+    <track>
+      <location>https://cdn.example.com/download/1001?u=EXAMPLE_SIGNATURE_1%3D%3D&amp;oauth_token=EXAMPLE_OAUTH_TOKEN</location>
+      <title>1.0 - Introduction.mp4</title>
+      <image>https://api.example.com/screenshots/thumb-1001.jpg</image>
+      <info>https://example.com/files/1000</info>
+    </track>
+    <track>
+      <location>https://cdn.example.com/download/1002?u=EXAMPLE_SIGNATURE_2%3D%3D&amp;oauth_token=EXAMPLE_OAUTH_TOKEN</location>
+      <title>1.1 - Setup &amp; Configuration.mp4</title>
+      <image>https://api.example.com/screenshots/thumb-1002.jpg</image>
+      <info>https://example.com/files/1000</info>
+    </track>
+    <track>
+      <location>https://cdn.example.com/download/1003?u=EXAMPLE_SIGNATURE_3%3D%3D&amp;oauth_token=EXAMPLE_OAUTH_TOKEN</location>
+      <title>1.2 - World’s Simplest Demo.mp4</title>
+      <image>https://api.example.com/screenshots/thumb-1003.jpg</image>
+      <info>https://example.com/files/1000</info>
+    </track>
+  </trackList>
+</playlist>

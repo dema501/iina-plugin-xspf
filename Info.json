@@ -1,0 +1,21 @@
+{
+  "name": "XSPF Playlist Support",
+  "identifier": "io.github.iina-plugin-xspf",
+  "version": "1.0.0",
+  "ghVersion": 1,
+  "ghRepo": "YOUR_GITHUB_USERNAME/iina-plugin-xspf",
+  "description": "Open and play XSPF (.xspf) playlist URLs and local files directly in IINA.",
+  "author": {
+    "name": "Your Name",
+    "url": "https://github.com/YOUR_GITHUB_USERNAME"
+  },
+  "entry": "dist/index.js",
+  "permissions": [
+    "network-request",
+    "file-system",
+    "show-osd"
+  ],
+  "allowedDomains": [
+    "*"
+  ]
+}

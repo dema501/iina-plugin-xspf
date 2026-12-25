@@ -1,0 +1,21 @@
+{
+  "name": "iina-plugin-xspf",
+  "version": "1.0.0",
+  "description": "IINA plugin to open and play XSPF (.xspf) playlist URLs and local files.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run build && npm test",
+    "pack": "npm run build && iina-plugin pack ."
+  },
+  "keywords": [
+    "iina",
+    "iina-plugin",
+    "xspf",
+    "playlist",
+    "mpv",
+    "macos"
+  ]
+}

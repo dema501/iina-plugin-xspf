@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+*.iinaplgz
+*.log
+.env
+.env.*
+# Prevent accidental commits of personal XSPF playlists containing tokens
+*.local.xspf
+secrets/
